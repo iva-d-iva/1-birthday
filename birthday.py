@@ -1,90 +1,176 @@
 # Встроенная проверка даты
+import datetime
+from typing import Tuple
 
-from _datetime import datetime
+#1. Запрос даты рождения
+def get_user_birthday() -> Tuple[int, int, int]:
+    """
+    Запрашивает у пользователя дату рождения
+    Возвращает кортеж (день, месяц, год)
+    """
+    print("Введите дату вашего рождения")
 
-# 1. Запрос даты рождения
-def input_birth_date():
-    day = int(input("Введите день рождения: "))
-    month = int(input("Введите месяц рождения: "))
-    year = int(input("Введите год рождения: "))
+    while True:
+        try:
+            day = int(input("День (1-31): "))
+            if 1 <= day <= 31:
+                break
+            else:
+                print("День должен быть от 1 до 31")
+        except ValueError:
+            print("Введите корректное число")
+
+    while True:
+        try:
+            month = int(input("Месяц (1-12): "))
+            if 1 <= month <= 12:
+                break
+            else:
+                print("Месяц должен быть от 1 до 12")
+        except ValueError:
+            print("Введите корректное число")
+
+    while True:
+        try:
+            year = int(input("Год (например, 1990): "))
+            if 1900 <= year <= datetime.datetime.now().year:
+                break
+            else:
+                print(f"Год должен быть от 1900 до {datetime.datetime.now().year}")
+        except ValueError:
+            print("Введите корректное число")
+
     return day, month, year
 
-# 2. Функция определения дня недели
-def get_day_of_week(day, month, year):
-    date_obj = datetime(year, month, day)
-    days = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
-    return days[date_obj.weekday()]
+#2. Функция определения дня недели
+def get_weekday(day: int, month: int, year: int) -> str:
+    """
+    Определяет день недели для заданной даты
+    Возвращает название дня недели
+    """
+    try:
+        date_obj = datetime.date(year, month, day)
+        weekdays = ["Понедельник", "Вторник", "Среда",
+                    "Четверг", "Пятница", "Суббота", "Воскресенье"]
+        return weekdays[date_obj.weekday()]
+    except ValueError as e:
+        return f"Ошибка: {e}"
 
-# 3. Функция определения високосного года
-def is_leap_year(year):
+#3. Функция определения високосного года
+def is_leap_year(year: int) -> bool:
+    """
+    Проверяет, является ли год високосным
+    """
     return (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)
 
-# 4. Функция определения возраста
-def calculate_age(day, month, year):
-    today = datetime.now()
-    age = today.year - year
+#4. Функция определения возраста
+def calculate_age(birth_day: int, birth_month: int, birth_year: int) -> int:
+    """
+    Вычисляет текущий возраст пользователя в полных годах
+    """
+    today = datetime.date.today()
+    birth_date = datetime.date(birth_year, birth_month, birth_day)
+
+    age = today.year - birth_date.year
 
     # Уменьшаем возраст, если день рождения в этом году еще не наступил
-
-    if (month, day) > (today.month, today.day):
+    if (today.month, today.day) < (birth_date.month, birth_date.day):
         age -= 1
 
     return age
 
-# 5. Функция отображения даты звёздочками
-def print_digital_date(day, month, year):
-    # Представление цифр звёздочками
+#5. Функция отображения даты звездочками
+def print_digital_clock_date(day: int, month: int, year: int):
+    """
+    Выводит дату в формате дд мм гггг с цифрами из звёздочек
+    """
+    # Словарь цифр для электронного табло (каждая цифра 5x3)
     digits = {
         '0': ['***', '* *', '* *', '* *', '***'],
-        '1': [' * ', '** ', ' * ', ' * ', '***'],
+        '1': ['  *', '  *', '  *', '  *', '  *'],
         '2': ['***', '  *', '***', '*  ', '***'],
         '3': ['***', '  *', '***', '  *', '***'],
         '4': ['* *', '* *', '***', '  *', '  *'],
         '5': ['***', '*  ', '***', '  *', '***'],
         '6': ['***', '*  ', '***', '* *', '***'],
-        '7': ['***', '  *', ' * ', '*  ', '*  '],
+        '7': ['***', '  *', '  *', '  *', '  *'],
         '8': ['***', '* *', '***', '* *', '***'],
-        '9': ['***', '* *', '***', '  *', '***'],
-        ' ': ['   ', '   ', '   ', '   ', '   ']
+        '9': ['***', '* *', '***', '  *', '***']
     }
 
-    # Форматируем дату как строку "дд мм гггг"
-    date_str = f"{day:02d} {month:02d} {year}"
+    # Форматируем числа
+    day_str = f"{day:02d}"
+    month_str = f"{month:02d}"
+    year_str = f"{year:04d}"
 
-    # Печатаем построчно
-    print("\nДата рождения в формате дд мм гггг:")
+    # Собираем полную строку даты в формате дд мм гггг
+    date_str = f"{day_str} {month_str} {year_str}"
+
+    print(f"\nДата рождения в формате электронного табло ({date_str}):")
+    print()
+
+    # Печатаем цифры строка за строкой
     for row in range(5):
-        line = ""
         for char in date_str:
-            if char in digits:
-                line += digits[char][row] + " "
+            if char == ' ':
+                print('   ', end=' ')  # Три пробела для пробела между числами
             else:
-                line += "     "
-        print(line)
+                print(digits[char][row], end=' ')
+        print()  # Переход на новую строку
 
-# Основная программа
 def main():
-    print("Программа для стилистического преобразования чисел")
-    print("-" * 40)
+    """
+    Основная функция программы
+    """
+    print("=" * 50)
+    print("ПРОГРАММА ДЛЯ ОБРАБОТКИ ДАТЫ РОЖДЕНИЯ")
+    print("=" * 50)
 
-    # 1. Ввод данных
-    day, month, year = input_birth_date()
+    try:
+        # Получаем дату рождения
+        day, month, year = get_user_birthday()
 
-    # 2. Определение дня недели
-    weekday = get_day_of_week(day, month, year)
-    print(f"\n1. День недели: {weekday}")
+        print("\n" + "=" * 50)
+        print(f"Введенная дата: {day:02d}.{month:02d}.{year}")
+        print("=" * 50)
 
-    # 3. Проверка високосного года
-    leap = "является високосным" if is_leap_year(year) else "не является високосным"
-    print(f"2. Год {year} {leap}")
+        # Определяем день недели
+        weekday = get_weekday(day, month, year)
+        print(f"Это был(а): {weekday}")
 
-    # 4. Определение возраста
+        # Проверяем високосный ли год
+        leap_status = "високосный" if is_leap_year(year) else "не високосный"
+        print(f"{year} год был {leap_status}")
 
-    age = calculate_age(day, month, year)
-    print(f"3. Ваш возраст: {age}")
+        # Вычисляем возраст
+        age = calculate_age(day, month, year)
+        print(f"Вам сейчас: {age} лет")
 
-    # 5. Вывод даты звёздочками
-    print_digital_date(day, month, year)
+        # Выводим дату на электронном табло
+        print_digital_clock_date(day, month, year)
+
+        print("\n" + "=" * 50)
+        print("РАБОТА ПРОГРАММЫ ЗАВЕРШЕНА")
+        print("=" * 50)
+
+    except Exception as e:
+        print(f"\nПроизошла ошибка: {e}")
+        print("Пожалуйста, запустите программу еще раз.")
+
+
+def test_program():
+    """Проверка на нескольких датах"""
+    test_dates = [
+        (15, 5, 2000),  # Обычная дата
+        (29, 2, 2000),  # Високосный год
+        (1, 1, 2020),  # Недавняя дата
+    ]
+
+    for day, month, year in test_dates:
+        print(f"\nТест: {day:02d}.{month:02d}.{year}")
+        print(f"День недели: {get_weekday(day, month, year)}")
+        print(f"Високосный: {'да' if is_leap_year(year) else 'нет'}")
+        print(f"Возраст: {calculate_age(day, month, year)}")
 
 if __name__ == "__main__":
     main()
